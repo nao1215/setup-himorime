@@ -196,8 +196,10 @@ extract_archive() {
       elif command -v pwsh >/dev/null 2>&1 || command -v powershell >/dev/null 2>&1; then
         local ps
         ps="$(command -v pwsh || command -v powershell)"
+        # PowerShell cannot open Git Bash paths such as /tmp/x, so pass the
+        # native form; Windows images without unzip reach this branch.
         "$ps" -NoProfile -NonInteractive -Command \
-          "Expand-Archive -Path '${archive}' -DestinationPath '${dest}' -Force"
+          "Expand-Archive -Path '$(to_github_path "$archive")' -DestinationPath '$(to_github_path "$dest")' -Force"
       else
         die "cannot extract ${archive}: neither unzip nor PowerShell is available"
       fi
